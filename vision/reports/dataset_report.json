@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-07-08T19:00:41",
+  "raw_dir": "vision\\data\\raw",
+  "processed_dir": "vision\\data\\processed",
+  "mapping_path": "vision\\configs\\class_mapping.json",
+  "class_order": [
+    "recyclable",
+    "hazardous",
+    "kitchen",
+    "other"
+  ],
+  "display_names": {
+    "recyclable": "可回收物",
+    "hazardous": "有害垃圾",
+    "kitchen": "厨余垃圾",
+    "other": "其他垃圾"
+  },
+  "source_mapping": {
+    "recyclable": "recyclable",
+    "hazardous": "hazardous",
+    "kitchen": "kitchen",
+    "other": "other"
+  },
+  "seed": 42,
+  "val_ratio": 0.2,
+  "dry_run": false,
+  "force": true,
+  "source_directories": [
+    "hazardous",
+    "kitchen",
+    "other",
+    "recyclable"
+  ],
+  "source_image_counts": {
+    "hazardous": 400,
+    "kitchen": 400,
+    "other": 400,
+    "recyclable": 400
+  },
+  "source_valid_counts": {
+    "hazardous": 400,
+    "kitchen": 400,
+    "other": 400,
+    "recyclable": 400
+  },
+  "valid_counts": {
+    "recyclable": 400,
+    "hazardous": 400,
+    "kitchen": 400,
+    "other": 400
+  },
+  "split_counts": {
+    "train": {
+      "recyclable": 320,
+      "hazardous": 320,
+      "kitchen": 320,
+      "other": 320
+    },
+    "val": {
+      "recyclable": 80,
+      "hazardous": 80,
+      "kitchen": 80,
+      "other": 80
+    }
+  },
+  "non_image_file_count": 3,
+  "non_image_files": [
+    "vision\\data\\raw\\modelscope_garbage265_invalid_sample.csv",
+    "vision\\data\\raw\\modelscope_garbage265_sample_manifest.csv",
+    "vision\\data\\raw\\modelscope_garbage265_sample_summary.json"
+  ],
+  "corrupted_image_count": 0,
+  "corrupted_images": [],
+  "unmapped_directories": [],
+  "warnings": []
+}
