@@ -9,6 +9,10 @@
   "early_stopping_patience": 3,
   "num_workers": 0,
   "pretrained": true,
-  "freeze_backbone_epochs": 2
+  "freeze_backbone": true,
+  "unfreeze_layer4": false,
+  "freeze_backbone_epochs": 2,
+  "scheduler_step_size": 5,
+  "scheduler_gamma": 0.5,
+  "use_class_weights": true
 }
-

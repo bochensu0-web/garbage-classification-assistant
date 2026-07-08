@@ -1,0 +1,224 @@
+"""Stable prediction interface for frontend integration."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from io import BytesIO
+from pathlib import Path
+from typing import Any
+
+import torch
+from PIL import Image, ImageOps, UnidentifiedImageError
+from torchvision import transforms
+
+from vision.model import load_model_from_checkpoint
+from vision.utils import resolve_device
+
+DEFAULT_CHECKPOINT_PATH = Path("vision/checkpoints/best_model.pt")
+
+
+class PredictionError(RuntimeError):
+    """Base error for prediction failures."""
+
+
+class CheckpointError(PredictionError):
+    """Raised when a checkpoint is missing or invalid."""
+
+
+class ImageInputError(PredictionError):
+    """Raised when an input image cannot be read."""
+
+
+_MODEL_CACHE: dict[str, "GarbagePredictor"] = {}
+
+
+def _checkpoint_cache_key(path: Path) -> str:
+    """Return a stable cache key for a checkpoint path."""
+
+    return str(path.resolve())
+
+
+class GarbagePredictor:
+    """Loaded model and preprocessing pipeline for repeated predictions."""
+
+    def __init__(self, checkpoint_path: Path | str = DEFAULT_CHECKPOINT_PATH) -> None:
+        """Load model, metadata, and preprocessing from checkpoint."""
+
+        self.checkpoint_path = Path(checkpoint_path)
+        if not self.checkpoint_path.exists():
+            raise CheckpointError(f"Checkpoint not found: {self.checkpoint_path}")
+
+        self.device = resolve_device("cpu")
+        self.checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=False)
+        self.class_names = self._read_class_names(self.checkpoint)
+        self.display_names = self._read_display_names(self.checkpoint)
+        self.image_size = self._read_image_size(self.checkpoint)
+        self.normalization = self._read_normalization(self.checkpoint)
+        self.model_version = f"{self.checkpoint.get('model_name', 'resnet18')}-v1"
+        self.model = load_model_from_checkpoint(self.checkpoint, self.device)
+        self.model.eval()
+        self.transform = self._build_transform()
+
+    @staticmethod
+    def _read_class_names(checkpoint: dict[str, Any]) -> list[str]:
+        """Validate class names stored in checkpoint."""
+
+        class_names = checkpoint.get("class_names")
+        if not isinstance(class_names, list) or len(class_names) != 4:
+            raise CheckpointError("Checkpoint must contain exactly four class_names.")
+        if not all(isinstance(item, str) and item for item in class_names):
+            raise CheckpointError("Checkpoint class_names must be non-empty strings.")
+        return class_names
+
+    @staticmethod
+    def _read_display_names(checkpoint: dict[str, Any]) -> dict[str, str]:
+        """Read display names from checkpoint."""
+
+        display_names = checkpoint.get("display_names")
+        if not isinstance(display_names, dict):
+            raise CheckpointError("Checkpoint must contain display_names.")
+        missing = [name for name in checkpoint["class_names"] if name not in display_names]
+        if missing:
+            raise CheckpointError(f"Checkpoint display_names missing classes: {missing}")
+        return {str(key): str(value) for key, value in display_names.items()}
+
+    @staticmethod
+    def _read_image_size(checkpoint: dict[str, Any]) -> int:
+        """Read image size from checkpoint."""
+
+        image_size = checkpoint.get("image_size")
+        if not isinstance(image_size, int) or image_size <= 0:
+            raise CheckpointError("Checkpoint must contain a positive integer image_size.")
+        return image_size
+
+    @staticmethod
+    def _read_normalization(checkpoint: dict[str, Any]) -> dict[str, list[float]]:
+        """Read normalization values from checkpoint."""
+
+        normalization = checkpoint.get("normalization")
+        if not isinstance(normalization, dict):
+            raise CheckpointError("Checkpoint must contain normalization metadata.")
+        mean = normalization.get("mean")
+        std = normalization.get("std")
+        if not isinstance(mean, list) or not isinstance(std, list) or len(mean) != 3 or len(std) != 3:
+            raise CheckpointError("Checkpoint normalization must contain mean/std lists of length 3.")
+        return {"mean": [float(value) for value in mean], "std": [float(value) for value in std]}
+
+    def _build_transform(self) -> transforms.Compose:
+        """Build validation preprocessing from checkpoint metadata."""
+
+        return transforms.Compose(
+            [
+                transforms.Resize(self.image_size + 32),
+                transforms.CenterCrop(self.image_size),
+                transforms.ToTensor(),
+                transforms.Normalize(mean=self.normalization["mean"], std=self.normalization["std"]),
+            ]
+        )
+
+    def _load_image(self, image: str | Path | bytes | Image.Image) -> Image.Image:
+        """Load image input as RGB PIL image."""
+
+        if isinstance(image, (str, Path)):
+            path = Path(image)
+            if not path.exists():
+                raise ImageInputError(f"Image file not found: {path}")
+            if not path.is_file():
+                raise ImageInputError(f"Image path is not a file: {path}")
+            try:
+                with Image.open(path) as pil_image:
+                    return ImageOps.exif_transpose(pil_image).convert("RGB")
+            except (OSError, UnidentifiedImageError) as exc:
+                raise ImageInputError(f"File is not a readable image: {path}") from exc
+
+        if isinstance(image, bytes):
+            if not image:
+                raise ImageInputError("Image bytes are empty.")
+            try:
+                with Image.open(BytesIO(image)) as pil_image:
+                    return ImageOps.exif_transpose(pil_image).convert("RGB")
+            except (OSError, UnidentifiedImageError) as exc:
+                raise ImageInputError("Bytes input is not a readable image.") from exc
+
+        if isinstance(image, Image.Image):
+            return ImageOps.exif_transpose(image).convert("RGB")
+
+        raise ImageInputError(f"Unsupported image input type: {type(image).__name__}")
+
+    def predict(self, image: str | Path | bytes | Image.Image, top_k: int = 4) -> dict[str, Any]:
+        """Predict garbage class for an image."""
+
+        if top_k <= 0:
+            raise ValueError("top_k must be positive.")
+        pil_image = self._load_image(image)
+        tensor = self.transform(pil_image).unsqueeze(0).to(self.device)
+        with torch.inference_mode():
+            logits = self.model(tensor)
+            probs = torch.softmax(logits, dim=1).squeeze(0).cpu()
+
+        top_k = min(top_k, len(self.class_names))
+        confidences, indices = torch.topk(probs, k=top_k)
+        top_items = []
+        for confidence, index in zip(confidences.tolist(), indices.tolist()):
+            category = self.class_names[int(index)]
+            top_items.append(
+                {
+                    "category": category,
+                    "category_zh": self.display_names[category],
+                    "confidence": round(float(confidence), 4),
+                }
+            )
+
+        best = top_items[0]
+        return {
+            "category": best["category"],
+            "category_zh": best["category_zh"],
+            "confidence": best["confidence"],
+            "top_k": top_items,
+            "model_version": self.model_version,
+        }
+
+
+def get_predictor(checkpoint_path: Path | str | None = None) -> GarbagePredictor:
+    """Return a cached predictor for the checkpoint."""
+
+    path = Path(checkpoint_path) if checkpoint_path is not None else DEFAULT_CHECKPOINT_PATH
+    key = _checkpoint_cache_key(path)
+    if key not in _MODEL_CACHE:
+        _MODEL_CACHE[key] = GarbagePredictor(path)
+    return _MODEL_CACHE[key]
+
+
+def predict_image(
+    image: str | Path | bytes | Image.Image,
+    checkpoint_path: Path | str | None = None,
+    top_k: int = 4,
+) -> dict[str, Any]:
+    """Public prediction function for frontend use."""
+
+    predictor = get_predictor(checkpoint_path)
+    return predictor.predict(image, top_k=top_k)
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments."""
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", required=True, type=Path, help="Path to an image file.")
+    parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT_PATH)
+    parser.add_argument("--top-k", type=int, default=4)
+    return parser.parse_args()
+
+
+def main() -> int:
+    """CLI entry point."""
+
+    args = parse_args()
+    result = predict_image(args.image, checkpoint_path=args.checkpoint, top_k=args.top_k)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

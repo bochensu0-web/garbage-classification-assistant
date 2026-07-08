@@ -1,0 +1,9 @@
+file,actual,predicted,confidence,correct
+vision\data\processed\val\recyclable\recyclable__modelscope_garbage265_val_100_0253__296b3744ee.jpg,recyclable,recyclable,0.8973,True
+vision\data\processed\val\recyclable\recyclable__modelscope_garbage265_val_102_0152__e180eee193.jpg,recyclable,recyclable,0.9676,True
+vision\data\processed\val\hazardous\hazardous__modelscope_garbage265_val_251_0058__dc6469ec5d.jpg,hazardous,hazardous,0.5066,True
+vision\data\processed\val\hazardous\hazardous__modelscope_garbage265_val_251_0133__47e39a5ae0.jpg,hazardous,hazardous,0.8582,True
+vision\data\processed\val\kitchen\kitchen__modelscope_garbage265_val_10_0016__8071ea6726.jpg,kitchen,kitchen,0.9875,True
+vision\data\processed\val\kitchen\kitchen__modelscope_garbage265_val_10_0108__1b580c506d.jpg,kitchen,kitchen,0.9959,True
+vision\data\processed\val\other\other__modelscope_garbage265_val_201_0104__2ca19fd74b.jpg,other,other,0.8314,True
+vision\data\processed\val\other\other__modelscope_garbage265_val_202_0068__b64b453e0f.jpg,other,other,0.9724,True

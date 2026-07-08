@@ -1,0 +1,9 @@
+classification report
+
+class           precision     recall         f1    support
+recyclable         0.7273     0.6000     0.6575         80
+hazardous          0.7590     0.7875     0.7730         80
+kitchen            0.8172     0.9500     0.8786         80
+other              0.6795     0.6625     0.6709         80
+
+accuracy: 0.7500
