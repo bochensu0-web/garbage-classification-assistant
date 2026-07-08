@@ -19,6 +19,7 @@ conda-meta/
 
 # Codex local metadata
 .agents/
+.claude/
 
 # Jupyter
 .ipynb_checkpoints/
