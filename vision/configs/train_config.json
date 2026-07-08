@@ -1,0 +1,14 @@
+{
+  "random_seed": 42,
+  "image_size": 224,
+  "batch_size": 8,
+  "epochs": 10,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "validation_ratio": 0.2,
+  "early_stopping_patience": 3,
+  "num_workers": 0,
+  "pretrained": true,
+  "freeze_backbone_epochs": 2
+}
+

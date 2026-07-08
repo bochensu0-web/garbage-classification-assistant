@@ -1,0 +1,60 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Conda
+.conda/
+conda-meta/
+
+# IDE
+.vscode/
+.idea/
+
+# Codex local metadata
+.agents/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+*.key
+secrets/
+credentials/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Raw and processed datasets
+vision/data/raw/
+vision/data/processed/
+
+# Model files
+vision/checkpoints/
+vision/outputs/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Generated temporary outputs
+vision/reports/misclassified/
+*.log
+
+# Dify / local service data
+docker-data/
+storage/
+
+# Temporary files
+tmp/
+temp/
