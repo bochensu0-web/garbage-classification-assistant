@@ -1,11 +1,11 @@
 # Dataset Preparation Report
 
-- Generated at: `2026-07-08T19:00:41`
+- Generated at: `2026-07-10T14:13:43`
 - Raw dir: `vision\data\raw`
 - Processed dir: `vision\data\processed`
 - Seed: `42`
 - Validation ratio: `0.2`
-- Dry run: `False`
+- Dry run: `True`
 
 ## Class Counts
 

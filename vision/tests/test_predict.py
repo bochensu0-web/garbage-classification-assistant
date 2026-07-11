@@ -75,6 +75,20 @@ class PredictTests(unittest.TestCase):
         self.assertIn("category_zh", result)
         self.assertIsInstance(json.dumps(result, ensure_ascii=False), str)
 
+    def test_file_object_input(self) -> None:
+        """Prediction supports file-like upload objects returning bytes."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            checkpoint = Path(tmp) / "model.pt"
+            create_checkpoint(checkpoint)
+            upload = BytesIO()
+            create_test_image().save(upload, format="PNG")
+            upload.seek(0)
+
+            result = predict_image(upload, checkpoint_path=checkpoint)
+
+        self.assertIn(result["category"], CLASS_ORDER)
+
     def test_pil_input(self) -> None:
         """Prediction supports PIL images."""
 

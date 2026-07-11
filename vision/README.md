@@ -46,6 +46,36 @@ vision/
 
 ## Dataset Preparation
 
+ModelScope 官方流式补充数据（只使用有标签的 `train`，不会下载完整 Parquet）：
+
+```cmd
+python -m vision.scripts.download_modelscope_subset --dry-run
+python -m vision.scripts.download_modelscope_subset --target-per-class 960 --seed 42
+```
+
+该命令把缓存限制在 `vision/data/downloads/garbage_competition/cache/`，图片保存到
+`vision/data/raw/modelscope_garbage_competition/train/<category>/`，并生成可断点续跑的
+`vision/reports/modelscope_subset_manifest.csv`。数据集标签必须带官方四大类前缀，未知前缀会停止下载。
+
+对下载子集执行只读质量审计（损坏文件、精确重复、尺寸、模式、低清晰度候选和人工抽样网格）：
+
+```cmd
+python -m vision.scripts.audit_modelscope_subset --seed 42
+```
+
+审计报告保存在 `vision/reports/garbage_competition_audit.json`、
+`vision/reports/garbage_competition_audit.md` 和 `vision/reports/dataset_samples/`。低清晰度和极端比例项目是人工复核候选，不会被脚本自动删除。
+
+使用分层 `70/15/15` 构建训练、验证和独立测试集。先运行 dry-run；正式生成默认拒绝覆盖现有 `vision/data/processed/`：
+
+```cmd
+python -m vision.scripts.build_modelscope_splits --dry-run --seed 42
+python -m vision.scripts.build_modelscope_splits --force --seed 42
+```
+
+每个原始类别 960 张时，输出为每类 672 张 train、144 张 val、144 张 test。正式命令会复制文件并生成
+`vision/reports/modelscope_processed_manifest.csv` 与 `vision/reports/modelscope_split_summary.*`。
+
 ```cmd
 python -m vision.scripts.prepare_dataset --dry-run
 python -m vision.scripts.prepare_dataset --force
@@ -59,6 +89,9 @@ python -m vision.scripts.prepare_dataset --force
 python -m vision.train --smoke-test --max-train-samples 32 --max-val-samples 16 --batch-size 4
 ```
 
+冒烟训练会把检查点和报告隔离保存到 `vision/checkpoints/smoke_test/` 与
+`vision/reports/smoke_test/`，不会覆盖正式 `best_model.pt`。
+
 ## Full Training
 
 正式训练默认使用 CPU 友好的 ResNet18 迁移学习配置。若本机无法下载预训练权重，可追加 `--no-pretrained` 先跑通流程。
@@ -66,6 +99,10 @@ python -m vision.train --smoke-test --max-train-samples 32 --max-val-samples 16 
 ```cmd
 python -m vision.train --config vision/configs/train_config.json --data-dir vision/data/processed
 ```
+
+默认使用 AdamW、类别权重、基于验证准确率的 `ReduceLROnPlateau`，先冻结骨干网络，随后只解冻 `layer4` 微调。
+每轮记录训练/验证 loss、accuracy、学习率、当前最佳验证准确率和耗时；正式结果保存为
+`vision/checkpoints/best_model.pt`、`vision/checkpoints/last_model.pt`、`vision/reports/training_history.csv` 与两张训练曲线。
 
 如需续训或加载已有权重继续训练：
 
@@ -84,6 +121,14 @@ python -m vision.train --unfreeze-layer4
 ```cmd
 python -m vision.evaluate --checkpoint vision/checkpoints/best_model.pt --data-dir vision/data/processed
 ```
+
+正式模型确定后，使用从未参与调参的数据进行独立测试评估：
+
+```cmd
+python -m vision.evaluate --checkpoint vision/checkpoints/best_model.pt --data-dir vision/data/processed --split test
+```
+
+测试报告使用 `test_` 文件名前缀，避免覆盖验证集报告。
 
 评估会生成：
 
@@ -121,6 +166,12 @@ print(result["confidence"])
   ],
   "model_version": "resnet18-v1"
 }
+```
+
+当最高置信度低于 `0.55` 时，结果会额外包含：
+
+```json
+{"warning": "识别结果置信度较低，建议重新拍摄或人工确认"}
 ```
 
 命令行测试：

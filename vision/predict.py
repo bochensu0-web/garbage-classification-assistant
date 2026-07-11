@@ -16,6 +16,7 @@ from vision.model import load_model_from_checkpoint
 from vision.utils import resolve_device
 
 DEFAULT_CHECKPOINT_PATH = Path("vision/checkpoints/best_model.pt")
+LOW_CONFIDENCE_THRESHOLD = 0.55
 
 
 class PredictionError(RuntimeError):
@@ -117,7 +118,7 @@ class GarbagePredictor:
             ]
         )
 
-    def _load_image(self, image: str | Path | bytes | Image.Image) -> Image.Image:
+    def _load_image(self, image: str | Path | bytes | bytearray | Image.Image | Any) -> Image.Image:
         """Load image input as RGB PIL image."""
 
         if isinstance(image, (str, Path)):
@@ -132,7 +133,7 @@ class GarbagePredictor:
             except (OSError, UnidentifiedImageError) as exc:
                 raise ImageInputError(f"File is not a readable image: {path}") from exc
 
-        if isinstance(image, bytes):
+        if isinstance(image, (bytes, bytearray)):
             if not image:
                 raise ImageInputError("Image bytes are empty.")
             try:
@@ -144,9 +145,18 @@ class GarbagePredictor:
         if isinstance(image, Image.Image):
             return ImageOps.exif_transpose(image).convert("RGB")
 
+        if hasattr(image, "read") and callable(image.read):
+            try:
+                content = image.read()
+            except OSError as exc:
+                raise ImageInputError("Could not read the uploaded image file.") from exc
+            if not isinstance(content, (bytes, bytearray)) or not content:
+                raise ImageInputError("Uploaded image file is empty or does not provide bytes.")
+            return self._load_image(content)
+
         raise ImageInputError(f"Unsupported image input type: {type(image).__name__}")
 
-    def predict(self, image: str | Path | bytes | Image.Image, top_k: int = 4) -> dict[str, Any]:
+    def predict(self, image: str | Path | bytes | bytearray | Image.Image | Any, top_k: int = 4) -> dict[str, Any]:
         """Predict garbage class for an image."""
 
         if top_k <= 0:
@@ -171,13 +181,16 @@ class GarbagePredictor:
             )
 
         best = top_items[0]
-        return {
+        result: dict[str, Any] = {
             "category": best["category"],
             "category_zh": best["category_zh"],
             "confidence": best["confidence"],
             "top_k": top_items,
             "model_version": self.model_version,
         }
+        if best["confidence"] < LOW_CONFIDENCE_THRESHOLD:
+            result["warning"] = "识别结果置信度较低，建议重新拍摄或人工确认"
+        return result
 
 
 def get_predictor(checkpoint_path: Path | str | None = None) -> GarbagePredictor:
@@ -191,7 +204,7 @@ def get_predictor(checkpoint_path: Path | str | None = None) -> GarbagePredictor
 
 
 def predict_image(
-    image: str | Path | bytes | Image.Image,
+    image: str | Path | bytes | bytearray | Image.Image | Any,
     checkpoint_path: Path | str | None = None,
     top_k: int = 4,
 ) -> dict[str, Any]:

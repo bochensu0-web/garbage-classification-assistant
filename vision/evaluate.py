@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import shutil
 from pathlib import Path
 from typing import Any
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
@@ -25,10 +28,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=Path("vision/checkpoints/best_model.pt"))
     parser.add_argument("--data-dir", type=Path, default=Path("vision/data/processed"))
+    parser.add_argument("--split", choices=["val", "test"], default="val")
     parser.add_argument("--output-dir", type=Path, default=Path("vision/reports"))
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--tta-hflip", action="store_true", help="Average predictions for the image and its horizontal flip.")
     parser.add_argument("--max-misclassified", type=int, default=24)
     return parser.parse_args()
 
@@ -58,8 +63,23 @@ def compute_metrics(y_true: list[int], y_pred: list[int], class_names: list[str]
         }
 
     accuracy = float(np.trace(matrix) / matrix.sum()) if matrix.sum() else 0.0
+    precisions = [float(values["precision"]) for values in per_class.values()]
+    recalls = [float(values["recall"]) for values in per_class.values()]
+    f1_scores = [float(values["f1"]) for values in per_class.values()]
+    supports = [int(values["support"]) for values in per_class.values()]
+    support_total = sum(supports)
+    weighted_f1 = (
+        sum(score * support for score, support in zip(f1_scores, supports)) / support_total
+        if support_total
+        else 0.0
+    )
     return {
         "accuracy": accuracy,
+        "balanced_accuracy": float(np.mean(recalls)) if recalls else 0.0,
+        "macro_precision": float(np.mean(precisions)) if precisions else 0.0,
+        "macro_recall": float(np.mean(recalls)) if recalls else 0.0,
+        "macro_f1": float(np.mean(f1_scores)) if f1_scores else 0.0,
+        "weighted_f1": weighted_f1,
         "per_class": per_class,
         "confusion_matrix": matrix.tolist(),
         "class_names": class_names,
@@ -78,6 +98,11 @@ def format_report(metrics: dict[str, Any]) -> str:
         )
     lines.append("")
     lines.append(f"accuracy: {metrics['accuracy']:.4f}")
+    lines.append(f"balanced_accuracy: {metrics['balanced_accuracy']:.4f}")
+    lines.append(f"macro_precision: {metrics['macro_precision']:.4f}")
+    lines.append(f"macro_recall: {metrics['macro_recall']:.4f}")
+    lines.append(f"macro_f1: {metrics['macro_f1']:.4f}")
+    lines.append(f"weighted_f1: {metrics['weighted_f1']:.4f}")
     return "\n".join(lines) + "\n"
 
 
@@ -110,13 +135,14 @@ def save_misclassified_samples(
     class_names: list[str],
     output_dir: Path,
     max_count: int,
-) -> None:
+) -> list[dict[str, Any]]:
     """Copy a few misclassified images with labeled filenames."""
 
     if output_dir.exists():
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     saved = 0
+    rows: list[dict[str, Any]] = []
     for index, (actual, predicted, confidence) in enumerate(zip(y_true, y_pred, confidences)):
         if actual == predicted:
             continue
@@ -129,9 +155,51 @@ def save_misclassified_samples(
             draw.rectangle((0, 0, image.width, 24), fill=(255, 255, 255))
             draw.text((4, 4), f"{class_names[actual]} -> {class_names[predicted]} {confidence:.3f}", fill=(0, 0, 0))
             image.save(target_path, quality=90)
+        rows.append(
+            {
+                "image_path": str(sample.path),
+                "true_label": class_names[actual],
+                "predicted_label": class_names[predicted],
+                "confidence": round(float(confidence), 6),
+                "saved_image": str(target_path),
+            }
+        )
         saved += 1
         if saved >= max_count:
             break
+    return rows
+
+
+def write_misclassified_csv(rows: list[dict[str, Any]], path: Path) -> None:
+    """Write machine-readable details for saved error samples."""
+
+    fields = ["image_path", "true_label", "predicted_label", "confidence", "saved_image"]
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_error_analysis(metrics: dict[str, Any], path: Path) -> None:
+    """Write a concise, evidence-based confusion summary."""
+
+    matrix = np.asarray(metrics["confusion_matrix"], dtype=int)
+    names = metrics["class_names"]
+    off_diagonal = matrix.copy()
+    np.fill_diagonal(off_diagonal, 0)
+    actual, predicted = np.unravel_index(int(off_diagonal.argmax()), off_diagonal.shape)
+    lines = ["# Error Analysis", ""]
+    if int(off_diagonal.sum()) == 0:
+        lines.append("No misclassified evaluation samples were found.")
+    else:
+        lines.extend(
+            [
+                f"- Most frequent confusion: `{names[actual]}` -> `{names[predicted]}` ({int(off_diagonal[actual, predicted])} samples).",
+                f"- Macro F1: `{metrics['macro_f1']:.4f}`.",
+                "- Interpretation: visual overlap, ambiguous multi-object images, and dataset style differences are hypotheses; inspect the exported error images before treating them as confirmed causes.",
+            ]
+        )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def evaluate(args: argparse.Namespace) -> dict[str, Any]:
@@ -145,7 +213,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     if class_names != CLASS_ORDER:
         raise ValueError(f"Checkpoint class_names must be {CLASS_ORDER}, got {class_names}")
     image_size = int(checkpoint["image_size"])
-    dataset = create_dataset(args.data_dir, "val", class_names, image_size)
+    dataset = create_dataset(args.data_dir, args.split, class_names, image_size)
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers)
     model = load_model_from_checkpoint(checkpoint, device)
 
@@ -156,6 +224,8 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         for images, labels in loader:
             images = images.to(device)
             logits = model(images)
+            if args.tta_hflip:
+                logits = (logits + model(torch.flip(images, dims=[3]))) / 2.0
             probs = torch.softmax(logits, dim=1)
             conf, pred = probs.max(dim=1)
             y_true.extend(int(item) for item in labels.tolist())
@@ -164,18 +234,23 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
 
     metrics = compute_metrics(y_true, y_pred, class_names)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    save_json(metrics, args.output_dir / "evaluation.json")
-    (args.output_dir / "classification_report.txt").write_text(format_report(metrics), encoding="utf-8")
-    save_confusion_matrix(metrics["confusion_matrix"], class_names, args.output_dir / "confusion_matrix.png")
-    save_misclassified_samples(
+    metrics["split"] = args.split
+    metrics["tta_hflip"] = bool(args.tta_hflip)
+    prefix = "" if args.split == "val" else f"{args.split}_"
+    save_json(metrics, args.output_dir / f"{prefix}evaluation.json")
+    (args.output_dir / f"{prefix}classification_report.txt").write_text(format_report(metrics), encoding="utf-8")
+    save_confusion_matrix(metrics["confusion_matrix"], class_names, args.output_dir / f"{prefix}confusion_matrix.png")
+    misclassified_rows = save_misclassified_samples(
         dataset,
         y_true,
         y_pred,
         confidences,
         class_names,
-        args.output_dir / "misclassified",
+        args.output_dir / f"{prefix}misclassified",
         args.max_misclassified,
     )
+    write_misclassified_csv(misclassified_rows, args.output_dir / f"{prefix}misclassified.csv")
+    write_error_analysis(metrics, args.output_dir / f"{prefix}error_analysis.md")
     return metrics
 
 
@@ -185,10 +260,9 @@ def main() -> int:
     setup_logging()
     args = parse_args()
     metrics = evaluate(args)
-    print(json.dumps({"accuracy": metrics["accuracy"], "per_class": metrics["per_class"]}, indent=2))
+    print(json.dumps({"accuracy": metrics["accuracy"], "macro_f1": metrics["macro_f1"], "per_class": metrics["per_class"]}, indent=2))
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

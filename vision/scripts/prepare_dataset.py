@@ -253,15 +253,36 @@ def build_split_plan(
     train: dict[str, list[ImageRecord]] = {code: [] for code in CLASS_ORDER}
     val: dict[str, list[ImageRecord]] = {code: [] for code in CLASS_ORDER}
 
-    for code in CLASS_ORDER:
+    for class_index, code in enumerate(CLASS_ORDER):
         records = sorted(records_by_class[code], key=lambda item: relative_to_cwd(item.source_path))
-        shuffled = list(records)
-        random.Random(seed).shuffle(shuffled)
-        val_count = int(len(shuffled) * val_ratio)
-        if len(shuffled) > 1 and val_count == 0:
-            val_count = 1
-        val[code] = sorted(shuffled[:val_count], key=lambda item: relative_to_cwd(item.source_path))
-        train[code] = sorted(shuffled[val_count:], key=lambda item: relative_to_cwd(item.source_path))
+        duplicate_groups: dict[str, list[ImageRecord]] = {}
+        for record in records:
+            digest = hashlib.sha256(record.source_path.read_bytes()).hexdigest()
+            duplicate_groups.setdefault(digest, []).append(record)
+
+        groups = sorted(
+            duplicate_groups.values(),
+            key=lambda group: relative_to_cwd(group[0].source_path),
+        )
+        random.Random(seed + class_index).shuffle(groups)
+        target_val_count = int(len(records) * val_ratio)
+        if len(records) > 1 and target_val_count == 0:
+            target_val_count = 1
+
+        val_records: list[ImageRecord] = []
+        train_records: list[ImageRecord] = []
+        for group in groups:
+            current_distance = abs(target_val_count - len(val_records))
+            next_distance = abs(target_val_count - (len(val_records) + len(group)))
+            if len(val_records) < target_val_count and (
+                next_distance <= current_distance or not val_records
+            ):
+                val_records.extend(group)
+            else:
+                train_records.extend(group)
+
+        val[code] = sorted(val_records, key=lambda item: relative_to_cwd(item.source_path))
+        train[code] = sorted(train_records, key=lambda item: relative_to_cwd(item.source_path))
 
     return SplitPlan(train=train, val=val)
 

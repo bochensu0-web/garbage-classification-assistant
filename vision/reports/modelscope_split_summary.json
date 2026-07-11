@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-07-10T19:55:38",
+  "dataset_id": "swift/garbage_competition",
+  "source_split": "train",
+  "class_order": [
+    "recyclable",
+    "hazardous",
+    "kitchen",
+    "other"
+  ],
+  "seed": 42,
+  "counts": {
+    "train": {
+      "recyclable": 672,
+      "hazardous": 672,
+      "kitchen": 672,
+      "other": 672
+    },
+    "val": {
+      "recyclable": 144,
+      "hazardous": 144,
+      "kitchen": 144,
+      "other": 144
+    },
+    "test": {
+      "recyclable": 144,
+      "hazardous": 144,
+      "kitchen": 144,
+      "other": 144
+    }
+  },
+  "split_totals": {
+    "train": 2688,
+    "val": 576,
+    "test": 576
+  },
+  "dry_run": false,
+  "duplicates_across_splits": 0
+}

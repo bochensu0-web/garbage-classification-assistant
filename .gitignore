@@ -37,8 +37,21 @@ Thumbs.db
 desktop.ini
 
 # Raw and processed datasets
+vision/data/downloads/
 vision/data/raw/
 vision/data/processed/
+vision/data/campus_test/
+
+# Large generated dataset inspection artifacts
+vision/reports/dataset_samples/
+vision/reports/modelscope_subset_manifest.csv
+vision/reports/modelscope_processed_manifest.csv
+
+# Download archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
 
 # Model files
 vision/checkpoints/
@@ -50,6 +63,12 @@ vision/outputs/checkpoints/
 
 # Generated temporary outputs
 vision/reports/misclassified/
+vision/reports/test_misclassified/
+vision/reports/**/test_misclassified/
+vision/reports/smoke_test/
+vision/reports/smoke_accuracy/
+vision/reports/tta_hflip/
+vision/reports/improvement_run/
 *.log
 
 # Dify / local service data

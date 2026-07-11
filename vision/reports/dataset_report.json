@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-08T19:00:41",
+  "generated_at": "2026-07-10T14:13:43",
   "raw_dir": "vision\\data\\raw",
   "processed_dir": "vision\\data\\processed",
   "mapping_path": "vision\\configs\\class_mapping.json",
@@ -23,8 +23,8 @@
   },
   "seed": 42,
   "val_ratio": 0.2,
-  "dry_run": false,
-  "force": true,
+  "dry_run": true,
+  "force": false,
   "source_directories": [
     "hazardous",
     "kitchen",

@@ -95,6 +95,7 @@ def build_transforms(image_size: int) -> tuple[transforms.Compose, transforms.Co
             transforms.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.12, hue=0.03),
             transforms.ToTensor(),
             transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+            transforms.RandomErasing(p=0.12, scale=(0.02, 0.10), ratio=(0.3, 3.3)),
         ]
     )
     val_transform = transforms.Compose(

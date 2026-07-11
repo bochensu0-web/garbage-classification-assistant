@@ -105,7 +105,7 @@ class PrepareDatasetTests(unittest.TestCase):
             )
             for code in CLASS_ORDER:
                 for index in range(10):
-                    write_image(raw_dir / code / f"{index}.jpg")
+                    write_image(raw_dir / code / f"{index}.jpg", color=(index * 20, 80, 40))
 
             mapping = load_class_mapping(mapping_path)
             scan = scan_raw_dataset(raw_dir, mapping)
@@ -123,6 +123,37 @@ class PrepareDatasetTests(unittest.TestCase):
 
         self.assertEqual(val_a, val_b)
         self.assertTrue(all(len(paths) == 2 for paths in val_a.values()))
+
+    def test_exact_duplicates_stay_in_one_split(self) -> None:
+        """Exact duplicate files are never assigned across train and validation."""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw_dir = root / "raw"
+            mapping_path = root / "class_mapping.json"
+            mapping_path.write_text(
+                json.dumps(
+                    {
+                        "class_order": CLASS_ORDER,
+                        "source_mapping": {code: code for code in CLASS_ORDER},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            for code in CLASS_ORDER:
+                for index in range(5):
+                    write_image(raw_dir / code / f"{index}.jpg", color=(index * 30, 80, 40))
+            duplicate_source = raw_dir / "hazardous" / "0.jpg"
+            (raw_dir / "hazardous" / "duplicate.jpg").write_bytes(duplicate_source.read_bytes())
+
+            mapping = load_class_mapping(mapping_path)
+            scan = scan_raw_dataset(raw_dir, mapping)
+            plan = build_split_plan(scan["records_by_class"], seed=42, val_ratio=0.2)
+            train_paths = {record.source_path.name for record in plan.train["hazardous"]}
+            val_paths = {record.source_path.name for record in plan.val["hazardous"]}
+
+        self.assertFalse({"0.jpg", "duplicate.jpg"} <= train_paths and {"0.jpg", "duplicate.jpg"} <= val_paths)
+        self.assertTrue({"0.jpg", "duplicate.jpg"} <= train_paths or {"0.jpg", "duplicate.jpg"} <= val_paths)
 
 
 if __name__ == "__main__":

@@ -91,14 +91,18 @@ def load_train_config(path: Path) -> dict[str, Any]:
         "batch_size": 8,
         "epochs": 10,
         "learning_rate": 0.0003,
+        "fine_tune_learning_rate": 0.0001,
         "weight_decay": 0.0001,
         "num_workers": 0,
         "pretrained": True,
         "freeze_backbone": True,
         "unfreeze_layer4": False,
+        "freeze_backbone_epochs": 2,
         "early_stopping_patience": 0,
+        "scheduler": "step",
         "scheduler_step_size": 5,
         "scheduler_gamma": 0.5,
+        "label_smoothing": 0.0,
         "use_class_weights": True,
     }
     if path.exists():
@@ -115,4 +119,3 @@ def relative_path(path: Path) -> str:
         return str(path.resolve().relative_to(Path.cwd().resolve()))
     except ValueError:
         return str(path)
-

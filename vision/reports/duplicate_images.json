@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-07-10T14:10:43",
+  "duplicate_groups": [
+    {
+      "sha256": "dda61b7997849e5b3988d34da941f5473e694f6c760a01e70417a71c3ae64416",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_251_0232__23dbfa8b76.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        },
+        {
+          "path": "vision\\data\\processed\\val\\hazardous\\hazardous__modelscope_garbage265_val_251_0293__5ead5d8f6f.jpg",
+          "split": "val",
+          "class_name": "hazardous",
+          "class_index": "1"
+        }
+      ]
+    },
+    {
+      "sha256": "3c856a9f754baa83d669f2200fe203ea21897eedb7552d69f9a10a8a52dd3128",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_253_0004__d5b4fb6434.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        },
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_253_0193__5dc0501a61.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        }
+      ]
+    },
+    {
+      "sha256": "754ac9247af0f9415bb9af2fe0e5297662890dbec457d81a881c616bc6a2cd7c",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_256_0035__b37067ce86.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        },
+        {
+          "path": "vision\\data\\processed\\val\\hazardous\\hazardous__modelscope_garbage265_val_256_0188__8b7f97325a.jpg",
+          "split": "val",
+          "class_name": "hazardous",
+          "class_index": "1"
+        }
+      ]
+    },
+    {
+      "sha256": "7852fbcef60c26f16989a72e8d5a7deeec1780a382c826dec77c5353d667d9f8",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\kitchen\\kitchen__modelscope_garbage265_val_18_0102__1e348ba763.jpg",
+          "split": "train",
+          "class_name": "kitchen",
+          "class_index": "2"
+        },
+        {
+          "path": "vision\\data\\processed\\train\\kitchen\\kitchen__modelscope_garbage265_val_18_0305__9e8f263d0d.jpg",
+          "split": "train",
+          "class_name": "kitchen",
+          "class_index": "2"
+        }
+      ]
+    },
+    {
+      "sha256": "aaf67d0f9d2c62bd7a63ffe8488ff94bbea6e62936af16a9e19306b796cbe344",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\kitchen\\kitchen__modelscope_garbage265_val_44_0338__cf9f1411fa.jpg",
+          "split": "train",
+          "class_name": "kitchen",
+          "class_index": "2"
+        },
+        {
+          "path": "vision\\data\\processed\\train\\kitchen\\kitchen__modelscope_garbage265_val_44_0352__9b73a730a6.jpg",
+          "split": "train",
+          "class_name": "kitchen",
+          "class_index": "2"
+        }
+      ]
+    }
+  ],
+  "cross_split_duplicate_groups": [
+    {
+      "sha256": "dda61b7997849e5b3988d34da941f5473e694f6c760a01e70417a71c3ae64416",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_251_0232__23dbfa8b76.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        },
+        {
+          "path": "vision\\data\\processed\\val\\hazardous\\hazardous__modelscope_garbage265_val_251_0293__5ead5d8f6f.jpg",
+          "split": "val",
+          "class_name": "hazardous",
+          "class_index": "1"
+        }
+      ]
+    },
+    {
+      "sha256": "754ac9247af0f9415bb9af2fe0e5297662890dbec457d81a881c616bc6a2cd7c",
+      "files": [
+        {
+          "path": "vision\\data\\processed\\train\\hazardous\\hazardous__modelscope_garbage265_val_256_0035__b37067ce86.jpg",
+          "split": "train",
+          "class_name": "hazardous",
+          "class_index": "1"
+        },
+        {
+          "path": "vision\\data\\processed\\val\\hazardous\\hazardous__modelscope_garbage265_val_256_0188__8b7f97325a.jpg",
+          "split": "val",
+          "class_name": "hazardous",
+          "class_index": "1"
+        }
+      ]
+    }
+  ]
+}

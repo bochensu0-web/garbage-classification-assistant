@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-07-10T14:10:43",
+  "data_dir": "vision\\data\\processed",
+  "class_order": [
+    "recyclable",
+    "hazardous",
+    "kitchen",
+    "other"
+  ],
+  "expected_class_to_idx": {
+    "recyclable": 0,
+    "hazardous": 1,
+    "kitchen": 2,
+    "other": 3
+  },
+  "train_class_to_idx": {
+    "recyclable": 0,
+    "hazardous": 1,
+    "kitchen": 2,
+    "other": 3
+  },
+  "val_class_to_idx": {
+    "recyclable": 0,
+    "hazardous": 1,
+    "kitchen": 2,
+    "other": 3
+  },
+  "class_mapping_correct": true,
+  "counts": {
+    "train": {
+      "recyclable": 320,
+      "hazardous": 320,
+      "kitchen": 320,
+      "other": 320
+    },
+    "val": {
+      "recyclable": 80,
+      "hazardous": 80,
+      "kitchen": 80,
+      "other": 80
+    }
+  },
+  "split_totals": {
+    "train": 1280,
+    "val": 320
+  },
+  "max_count": 320,
+  "min_count": 80,
+  "max_to_min_ratio": 4.0,
+  "has_empty_class": false,
+  "obvious_imbalance": true,
+  "anomaly_count": 1,
+  "anomalies": [
+    {
+      "path": "vision\\data\\processed\\val\\hazardous\\hazardous__modelscope_garbage265_val_256_0298__8b1cd2143e.jpg",
+      "issue": "extreme_aspect_ratio",
+      "width": 500,
+      "height": 1977,
+      "mode": "RGB",
+      "format": "JPEG",
+      "split": "val",
+      "class_name": "hazardous"
+    }
+  ],
+  "non_image_file_count": 0,
+  "non_image_files": [],
+  "duplicate_group_count": 5,
+  "cross_split_duplicate_group_count": 2,
+  "dataset_suitable_for_training": false
+}

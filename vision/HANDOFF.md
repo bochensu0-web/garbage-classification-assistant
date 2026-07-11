@@ -56,8 +56,9 @@ vision/data/processed/val/<category>/
 当前数据规模：
 
 ```text
-train: 每类 320 张，共 1280 张
-val:   每类 80 张，共 320 张
+train: 每类 912 张，共 3648 张
+val:   每类 144 张，共 576 张
+test:  每类 144 张，共 576 张
 ```
 
 数据、缓存和模型权重已被 `.gitignore` 忽略，不应提交到 Git。
@@ -120,35 +121,48 @@ vision/checkpoints/best_model.pt
 训练方式：
 
 - 第一阶段：ResNet18 预训练权重，冻结 backbone，训练分类头 5 个 epoch，学习率 `1e-3`
-- 第二阶段：加载第一阶段最佳模型，解冻 `layer4` 微调，学习率 `1e-4`，早停于第 4 个 epoch
+- 第二阶段：加载最佳模型继续微调，扩充训练数据并生成独立验证集和测试集评估
 - 环境：Windows 11，Python 3.11，PyTorch CPU
 
 验证集指标：
 
 ```text
-accuracy: 0.7500
+accuracy: 0.8003
+macro_f1: 0.7982
 
-recyclable precision=0.7273 recall=0.6000 f1=0.6575 support=80
-hazardous  precision=0.7590 recall=0.7875 f1=0.7730 support=80
-kitchen    precision=0.8172 recall=0.9500 f1=0.8786 support=80
-other      precision=0.6795 recall=0.6625 f1=0.6709 support=80
+recyclable precision=0.6867 recall=0.7153 f1=0.7007 support=144
+hazardous  precision=0.8523 recall=0.8819 f1=0.8669 support=144
+kitchen    precision=0.8766 recall=0.9375 f1=0.9060 support=144
+other      precision=0.7805 recall=0.6667 f1=0.7191 support=144
 ```
 
-混淆矩阵（行是真实类别，列是预测类别）：
+独立测试集指标：
+
+```text
+accuracy: 0.7778
+macro_f1: 0.7768
+
+recyclable precision=0.6894 recall=0.7708 f1=0.7279 support=144
+hazardous  precision=0.7986 recall=0.7708 f1=0.7845 support=144
+kitchen    precision=0.8859 recall=0.9167 f1=0.9010 support=144
+other      precision=0.7402 recall=0.6528 f1=0.6937 support=144
+```
+
+测试集混淆矩阵（行是真实类别，列是预测类别）：
 
 ```text
                recyclable  hazardous  kitchen  other
-recyclable              48          7        7     18
-hazardous               10         63        2      5
-kitchen                  1          1       76      2
-other                    7         12        8     53
+recyclable             111          9        6     18
+hazardous               16        111        4     13
+kitchen                  8          2      132      2
+other                   26         17        7     94
 ```
 
 结论：
 
-- `kitchen` 最容易识别，F1 为 `0.8786`
-- `hazardous` 表现较稳定，F1 为 `0.7730`
-- `recyclable` 与 `other` 容易混淆，尤其 `recyclable -> other`
+- `kitchen` 最容易识别，测试集 F1 为 `0.9010`
+- `hazardous` 表现较稳定，测试集 F1 为 `0.7845`
+- `recyclable` 与 `other` 仍有混淆，尤其 `other -> recyclable`
 - 当前准确率已达到课程项目演示可用水平，但仍可通过补充校园实拍数据和扩充易混类别继续提升
 
 ## 前端调用接口
@@ -277,7 +291,7 @@ python -m unittest discover vision\tests -v
 
 ## 当前风险
 
-1. 当前模型准确率为 `0.7500`，可演示但仍不是工业级模型。
+1. 当前测试集准确率为 `0.7778`，可演示但仍不是工业级模型。
 2. 可回收物与其他垃圾仍有明显混淆。
 3. 如果现场演示使用校园实拍图，建议提前用 5 到 8 张图片试跑，避免图像风格差异导致误判。
 4. CPU 训练较慢，如需继续提升，优先补充数据和微调 `layer4`，不要直接换 ResNet50。
