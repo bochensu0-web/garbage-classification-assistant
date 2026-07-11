@@ -127,25 +127,32 @@ vision/checkpoints/best_model.pt
 验证集指标：
 
 ```text
-accuracy: 0.8003
-macro_f1: 0.7982
+accuracy: 0.8142
+macro_f1: 0.8124
 
-recyclable precision=0.6867 recall=0.7153 f1=0.7007 support=144
-hazardous  precision=0.8523 recall=0.8819 f1=0.8669 support=144
-kitchen    precision=0.8766 recall=0.9375 f1=0.9060 support=144
-other      precision=0.7805 recall=0.6667 f1=0.7191 support=144
+recyclable precision=0.7448 recall=0.7500 f1=0.7474 support=144
+hazardous  precision=0.8366 recall=0.8889 f1=0.8620 support=144
+kitchen    precision=0.9054 recall=0.9306 f1=0.9178 support=144
+other      precision=0.7615 recall=0.6875 f1=0.7226 support=144
 ```
 
 独立测试集指标：
 
 ```text
-accuracy: 0.7778
-macro_f1: 0.7768
+accuracy: 0.7830
+macro_f1: 0.7837
 
-recyclable precision=0.6894 recall=0.7708 f1=0.7279 support=144
-hazardous  precision=0.7986 recall=0.7708 f1=0.7845 support=144
-kitchen    precision=0.8859 recall=0.9167 f1=0.9010 support=144
-other      precision=0.7402 recall=0.6528 f1=0.6937 support=144
+recyclable precision=0.6863 recall=0.7292 f1=0.7071 support=144
+hazardous  precision=0.7727 recall=0.8264 f1=0.7987 support=144
+kitchen    precision=0.9265 recall=0.8750 f1=0.9000 support=144
+other      precision=0.7594 recall=0.7014 f1=0.7292 support=144
+```
+
+独立测试集指标（水平翻转 TTA）：
+
+```text
+accuracy: 0.7917
+macro_f1: 0.7924
 ```
 
 测试集混淆矩阵（行是真实类别，列是预测类别）：
@@ -160,8 +167,8 @@ other                   26         17        7     94
 
 结论：
 
-- `kitchen` 最容易识别，测试集 F1 为 `0.9010`
-- `hazardous` 表现较稳定，测试集 F1 为 `0.7845`
+- `kitchen` 最容易识别，普通测试集 F1 为 `0.9000`，TTA 测试集 F1 为 `0.9149`
+- `hazardous` 表现较稳定，普通测试集 F1 为 `0.7987`
 - `recyclable` 与 `other` 仍有混淆，尤其 `other -> recyclable`
 - 当前准确率已达到课程项目演示可用水平，但仍可通过补充校园实拍数据和扩充易混类别继续提升
 
@@ -291,7 +298,7 @@ python -m unittest discover vision\tests -v
 
 ## 当前风险
 
-1. 当前测试集准确率为 `0.7778`，可演示但仍不是工业级模型。
+1. 当前普通测试集准确率为 `0.7830`，TTA 测试集准确率为 `0.7917`，可演示但仍不是工业级模型。
 2. 可回收物与其他垃圾仍有明显混淆。
 3. 如果现场演示使用校园实拍图，建议提前用 5 到 8 张图片试跑，避免图像风格差异导致误判。
 4. CPU 训练较慢，如需继续提升，优先补充数据和微调 `layer4`，不要直接换 ResNet50。

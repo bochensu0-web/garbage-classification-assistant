@@ -69,6 +69,7 @@ vision/reports/smoke_test/
 vision/reports/smoke_accuracy/
 vision/reports/tta_hflip/
 vision/reports/improvement_run/
+vision/reports/improvement_eval/
 *.log
 
 # Dify / local service data

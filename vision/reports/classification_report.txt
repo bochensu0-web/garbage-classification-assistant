@@ -1,14 +1,14 @@
 classification report
 
 class           precision     recall         f1    support
-recyclable         0.6867     0.7153     0.7007        144
-hazardous          0.8523     0.8819     0.8669        144
-kitchen            0.8766     0.9375     0.9060        144
-other              0.7805     0.6667     0.7191        144
+recyclable         0.7448     0.7500     0.7474        144
+hazardous          0.8366     0.8889     0.8620        144
+kitchen            0.9054     0.9306     0.9178        144
+other              0.7615     0.6875     0.7226        144
 
-accuracy: 0.8003
-balanced_accuracy: 0.8003
-macro_precision: 0.7990
-macro_recall: 0.8003
-macro_f1: 0.7982
-weighted_f1: 0.7982
+accuracy: 0.8142
+balanced_accuracy: 0.8142
+macro_precision: 0.8121
+macro_recall: 0.8142
+macro_f1: 0.8124
+weighted_f1: 0.8124
