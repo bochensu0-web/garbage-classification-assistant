@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-08-14T16:27:14",
+  "data_dir": "TRAIN_WORKSPACE\\processed",
+  "data_version": {
+    "algorithm": "sha256",
+    "manifest_hash": "ec2b4e4229bec49ebd8c9636b9f2715477530fa7d4fee70fba3fcf1519fc8863"
+  },
+  "class_order": [
+    "recyclable",
+    "hazardous",
+    "kitchen",
+    "other"
+  ],
+  "expected_class_to_idx": {
+    "recyclable": 0,
+    "hazardous": 1,
+    "kitchen": 2,
+    "other": 3
+  },
+  "split_class_to_idx": {
+    "train": {
+      "recyclable": 0,
+      "hazardous": 1,
+      "kitchen": 2,
+      "other": 3
+    },
+    "val": {
+      "recyclable": 0,
+      "hazardous": 1,
+      "kitchen": 2,
+      "other": 3
+    },
+    "test": {
+      "recyclable": 0,
+      "hazardous": 1,
+      "kitchen": 2,
+      "other": 3
+    }
+  },
+  "class_mapping_correct": true,
+  "counts": {
+    "train": {
+      "recyclable": 840,
+      "hazardous": 840,
+      "kitchen": 840,
+      "other": 840
+    },
+    "val": {
+      "recyclable": 180,
+      "hazardous": 180,
+      "kitchen": 180,
+      "other": 180
+    },
+    "test": {
+      "recyclable": 180,
+      "hazardous": 180,
+      "kitchen": 180,
+      "other": 180
+    }
+  },
+  "split_totals": {
+    "train": 3360,
+    "val": 720,
+    "test": 720
+  },
+  "imbalance_by_split": {
+    "train": {
+      "min_count": 840,
+      "max_count": 840,
+      "max_to_min_ratio": 1.0
+    },
+    "val": {
+      "min_count": 180,
+      "max_count": 180,
+      "max_to_min_ratio": 1.0
+    },
+    "test": {
+      "min_count": 180,
+      "max_count": 180,
+      "max_to_min_ratio": 1.0
+    }
+  },
+  "has_empty_class": false,
+  "obvious_imbalance": false,
+  "anomaly_count": 2,
+  "anomalies": [
+    {
+      "path": "TRAIN_WORKSPACE\\processed\\train\\other\\modelscope_other_0178_094f7e41bfc7.jpg",
+      "issue": "extreme_aspect_ratio",
+      "width": 600,
+      "height": 175,
+      "mode": "RGB",
+      "format": "JPEG",
+      "split": "train",
+      "class_name": "other"
+    },
+    {
+      "path": "TRAIN_WORKSPACE\\processed\\test\\kitchen\\modelscope_kitchen_0006_6f9ab66c258d.jpg",
+      "issue": "extreme_aspect_ratio",
+      "width": 480,
+      "height": 1539,
+      "mode": "RGB",
+      "format": "JPEG",
+      "split": "test",
+      "class_name": "kitchen"
+    }
+  ],
+  "non_image_file_count": 0,
+  "non_image_files": [],
+  "duplicate_group_count": 0,
+  "cross_split_duplicate_group_count": 0,
+  "dataset_suitable_for_training": true
+}

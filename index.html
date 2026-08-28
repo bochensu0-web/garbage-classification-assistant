@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>垃圾分类智能助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="intro-loader" id="introLoader" aria-hidden="true">
+      <div class="loader-ring">
+        <img class="recycle-loader-icon" src="./assets/icons/recyclable.png" alt="" />
+      </div>
+      <p>正在启动分类助手</p>
+    </div>
+
+    <div class="background-board" aria-hidden="true">
+      <div class="pattern-grid">
+        <span class="pattern-stamp recyclable"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp recyclable"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp recyclable"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp recyclable"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp recyclable"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp residual"></span>
+        <span class="pattern-stamp hazardous"></span>
+        <span class="pattern-stamp food"></span>
+        <span class="pattern-stamp recyclable"></span>
+      </div>
+    </div>
+
+    <main class="shell">
+      <aside class="sidebar app-navigation" aria-label="功能导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">GC</div>
+          <div>
+            <p class="eyebrow">垃圾分类</p>
+            <h1>智能助手</h1>
+          </div>
+        </div>
+
+        <p class="service-status" id="serviceStatus" role="status">
+          <span aria-hidden="true"></span>服务在线
+        </p>
+
+        <nav class="primary-navigation" aria-label="主导航">
+          <button class="navigation-button is-active" type="button" aria-current="page">
+            <span data-lucide="scan-search" aria-hidden="true">识</span>智能识别
+          </button>
+          <button class="navigation-button" type="button">
+            <span data-lucide="book-open" aria-hidden="true">指</span>分类指南
+          </button>
+          <button class="navigation-button" type="button">
+            <span data-lucide="history" aria-hidden="true">记</span>识别记录
+          </button>
+        </nav>
+
+        <section class="contract-panel" aria-labelledby="legendTitle">
+          <h2 class="section-kicker" id="legendTitle">分类图例</h2>
+          <ul class="category-legend">
+            <li><img src="./assets/icons/recyclable.png" alt="" />可回收物</li>
+            <li><img src="./assets/icons/hazardous.png" alt="" />有害垃圾</li>
+            <li><img src="./assets/icons/food.png" alt="" />厨余垃圾</li>
+            <li><img src="./assets/icons/residual.png" alt="" />其他垃圾</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="垃圾识别工作区">
+        <header class="topbar">
+          <div>
+            <h2>智能识别</h2>
+            <p>上传一张照片，立即获取分类与投放建议</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="badge service-pill" id="servicePill">服务在线</span>
+            <button
+              class="ghost-button icon-button"
+              id="resetButton"
+              type="button"
+              aria-label="清空当前识别"
+              title="清空当前识别"
+            ><span data-lucide="rotate-ccw" aria-hidden="true">清空</span></button>
+          </div>
+        </header>
+
+        <section class="hero-grid recognition-workbench" id="recognize" aria-label="识别工作台">
+          <section class="upload-card" aria-labelledby="uploadTitle">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">上传图片</p>
+                <h3 id="uploadTitle">选择待分类物品</h3>
+              </div>
+              <span class="badge">图片识别</span>
+            </div>
+
+            <label class="drop-zone" id="uploadSurface" for="imageInput">
+              <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" />
+              <span class="upload-empty" id="uploadEmpty">
+                <span class="upload-icon" data-lucide="upload" aria-hidden="true">上传</span>
+                <strong>上传物品照片</strong>
+                <span>点击选择图片，或将图片拖放到这里</span>
+              </span>
+              <span class="preview-stage" id="previewStage" hidden>
+                <img id="previewImage" alt="已选择图片的预览" />
+              </span>
+            </label>
+
+            <div class="file-details" aria-label="已选择文件信息">
+              <div>
+                <strong id="fileName">尚未选择图片</strong>
+                <small id="fileMeta">支持 JPG、PNG、WEBP，最大 10MB</small>
+              </div>
+              <div class="file-actions">
+                <button
+                  class="ghost-button icon-button"
+                  id="replaceButton"
+                  type="button"
+                  aria-label="更换图片"
+                  title="更换图片"
+                ><span data-lucide="image-up" aria-hidden="true">更换</span></button>
+                <button
+                  class="ghost-button icon-button"
+                  id="removeButton"
+                  type="button"
+                  aria-label="移除图片"
+                  title="移除图片"
+                ><span data-lucide="trash-2" aria-hidden="true">移除</span></button>
+              </div>
+            </div>
+            <p class="upload-error" id="uploadError" aria-live="polite"></p>
+            <div class="upload-actions">
+              <button class="secondary-button" id="sampleButton" type="button">使用示例图片</button>
+              <button class="primary-button" id="classifyButton" type="button" disabled>开始识别</button>
+            </div>
+          </section>
+
+          <section class="result-card" id="resultPanel" aria-live="polite" aria-labelledby="resultTitle">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">识别结果</p>
+                <h3 id="resultTitle">分类建议</h3>
+              </div>
+              <span class="badge" id="modeBadge">等待识别</span>
+            </div>
+
+            <div class="result-state" id="resultEmpty">
+              <div class="result-empty-icons" aria-hidden="true">
+                <img src="./assets/icons/recyclable.png" alt="" />
+                <img src="./assets/icons/hazardous.png" alt="" />
+                <img src="./assets/icons/food.png" alt="" />
+                <img src="./assets/icons/residual.png" alt="" />
+              </div>
+              <p>结果将在这里显示</p>
+              <small>选择图片后即可开始识别</small>
+            </div>
+
+            <div class="result-state" id="resultLoading" hidden>
+              <span data-lucide="loader-circle" aria-hidden="true">正在分析</span>
+              <p>正在分析图片</p>
+              <small>请稍候，正在生成分类建议</small>
+            </div>
+
+            <div class="result-state" id="resultError" hidden>
+              <span data-lucide="circle-alert" aria-hidden="true">识别失败</span>
+              <p>暂时无法完成识别</p>
+              <button
+                class="secondary-button"
+                id="retryButton"
+                type="button"
+                aria-label="重新识别"
+                title="重新识别"
+              >重试</button>
+            </div>
+
+            <div class="result-content" id="resultContent" hidden>
+              <div class="result-head">
+                <img id="resultCategoryIcon" src="./assets/icons/recyclable.png" alt="分类图标" />
+                <div>
+                  <h4 id="categoryText">等待上传</h4>
+                  <p id="itemLabel">物品名称将在识别后显示</p>
+                </div>
+                <div
+                  class="confidence"
+                  id="confidenceRing"
+                  role="progressbar"
+                  aria-label="识别置信度"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <span id="confidenceText">--</span>
+                  <small>置信度</small>
+                  <span class="meter" aria-hidden="true"><span id="confidenceBar"></span></span>
+                </div>
+              </div>
+              <p class="confidence-note" id="confidenceNote">图片清晰时可获得更可靠的分类建议。</p>
+              <dl class="result-list">
+                <div>
+                  <dt>建议投放</dt>
+                  <dd id="binText">请先上传图片</dd>
+                </div>
+                <div>
+                  <dt>处理提醒</dt>
+                  <dd id="tipText">识别后显示处理提醒</dd>
+                </div>
+              </dl>
+              <ol id="resultSteps">
+                <li>确认物品内无残留液体</li>
+                <li>按建议投放至对应垃圾桶</li>
+              </ol>
+            </div>
+          </section>
+        </section>
+
+        <section class="assistant-card" aria-labelledby="assistantTitle">
+          <div class="assistant-header">
+            <div>
+              <p class="section-kicker">分类说明</p>
+              <h3 id="assistantTitle">智能投放助手</h3>
+            </div>
+            <span class="badge" id="qaModeBadge">问答服务</span>
+          </div>
+          <div class="answer-box" id="answerBox" aria-live="polite">
+            完成识别后，可在这里查看处理建议并继续追问。
+          </div>
+          <div class="quick-questions" id="quickQuestions" aria-label="快捷问题">
+            <button class="quick-question" type="button">需要清洗吗？</button>
+            <button class="quick-question" type="button">包装要分开吗？</button>
+            <button class="quick-question" type="button">还有注意事项吗？</button>
+          </div>
+          <form class="question-form" id="questionForm">
+            <label for="questionInput">继续提问</label>
+            <input
+              id="questionInput"
+              type="text"
+              placeholder="输入关于投放方式的问题"
+              autocomplete="off"
+              disabled
+            />
+            <button class="primary-button" id="questionSubmit" type="submit" disabled>发送</button>
+          </form>
+        </section>
+
+        <section class="lower-grid">
+          <section class="timeline-card" id="guide" aria-labelledby="guideTitle">
+            <p class="section-kicker">分类指南</p>
+            <h3 id="guideTitle">四类垃圾怎么投放</h3>
+            <ul class="timeline guide-list">
+              <li>
+                <img src="./assets/icons/recyclable.png" alt="" />
+                <div><strong>可回收物</strong><small>纸张、塑料瓶、金属罐、玻璃</small></div>
+              </li>
+              <li>
+                <img src="./assets/icons/hazardous.png" alt="" />
+                <div><strong>有害垃圾</strong><small>电池、灯管、过期药品、油漆桶</small></div>
+              </li>
+              <li>
+                <img src="./assets/icons/food.png" alt="" />
+                <div><strong>厨余垃圾</strong><small>果皮菜叶、剩菜、茶渣、蛋壳</small></div>
+              </li>
+              <li>
+                <img src="./assets/icons/residual.png" alt="" />
+                <div><strong>其他垃圾</strong><small>污染纸巾、陶瓷、尘土、烟蒂</small></div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="log-card" id="history" aria-labelledby="historyTitle">
+            <p class="section-kicker">识别记录</p>
+            <h3 id="historyTitle">最近识别</h3>
+            <div class="history-list log-list" id="historyList">
+              <div class="log-list" id="logList">
+                <p class="log-empty">暂无识别记录，完成识别后会显示在这里。</p>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <p class="visually-hidden" id="statusMessage" aria-live="polite"></p>
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./assets/vendor/lucide.min.js"></script>
+    <script src="./logic.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

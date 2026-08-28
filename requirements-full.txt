@@ -1,0 +1,16 @@
+# A：视觉模型
+torch>=2.2
+torchvision>=0.17
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+Pillow>=10.0
+
+# B：在线 LLM + RAG
+openai>=1.30
+python-dotenv>=1.0
+langchain>=0.3
+langchain-community>=0.3
+langchain-text-splitters>=0.3
+chromadb>=0.5
+sentence-transformers>=2.7

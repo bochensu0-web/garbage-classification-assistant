@@ -1,0 +1,12 @@
+Place an authorized ResNet18 checkpoint at this location using the exact name:
+
+    best_model.pt
+
+The application deliberately refuses to return simulated classification results
+when this file is absent or invalid. Use `python -m vision.health` after
+installing the vision dependencies to verify that the checkpoint loads.
+
+For training, evaluation, expected label order, and model format, see:
+
+    ../README.md
+    ../HANDOFF.md
