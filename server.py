@@ -4,7 +4,7 @@ import argparse
 import json
 import mimetypes
 from http import HTTPStatus
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -73,12 +73,19 @@ def decode_header_filename(value: str) -> str:
     return unquote(value or "")
 
 
-class GarbageAssistantHandler(SimpleHTTPRequestHandler):
+class GarbageAssistantHandler(BaseHTTPRequestHandler):
     server_version = "GarbageAssistant/1.0"
 
     def do_OPTIONS(self) -> None:
         self.send_response(HTTPStatus.NO_CONTENT)
         self.end_headers()
+
+    def do_HEAD(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/health":
+            self.send_json(get_health(), send_body=False)
+            return
+        self.serve_static(parsed.path, send_body=False)
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -146,15 +153,22 @@ class GarbageAssistantHandler(SimpleHTTPRequestHandler):
         )
         self.send_json(payload)
 
-    def send_json(self, payload: dict, status: HTTPStatus = HTTPStatus.OK) -> None:
+    def send_json(
+        self,
+        payload: dict,
+        status: HTTPStatus = HTTPStatus.OK,
+        *,
+        send_body: bool = True,
+    ) -> None:
         data = encode_json(payload)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if send_body:
+            self.wfile.write(data)
 
-    def serve_static(self, request_path: str) -> None:
+    def serve_static(self, request_path: str, *, send_body: bool = True) -> None:
         candidate = resolve_static(request_path)
         if candidate is None:
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
@@ -165,7 +179,8 @@ class GarbageAssistantHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if send_body:
+            self.wfile.write(data)
 
     def log_message(self, format: str, *args) -> None:
         return

@@ -1,0 +1,68 @@
+{
+  "accuracy": 0.8791666666666667,
+  "balanced_accuracy": 0.8791666666666667,
+  "macro_precision": 0.877620868793756,
+  "macro_recall": 0.8791666666666667,
+  "macro_f1": 0.877829025784976,
+  "weighted_f1": 0.877829025784976,
+  "per_class": {
+    "recyclable": {
+      "precision": 0.8258426966292135,
+      "recall": 0.8166666666666667,
+      "f1": 0.8212290502793296,
+      "support": 180
+    },
+    "hazardous": {
+      "precision": 0.9047619047619048,
+      "recall": 0.95,
+      "f1": 0.9268292682926829,
+      "support": 180
+    },
+    "kitchen": {
+      "precision": 0.93048128342246,
+      "recall": 0.9666666666666667,
+      "f1": 0.9482288828337875,
+      "support": 180
+    },
+    "other": {
+      "precision": 0.8493975903614458,
+      "recall": 0.7833333333333333,
+      "f1": 0.815028901734104,
+      "support": 180
+    }
+  },
+  "confusion_matrix": [
+    [
+      147,
+      7,
+      6,
+      20
+    ],
+    [
+      3,
+      171,
+      2,
+      4
+    ],
+    [
+      2,
+      3,
+      174,
+      1
+    ],
+    [
+      26,
+      8,
+      5,
+      141
+    ]
+  ],
+  "class_names": [
+    "recyclable",
+    "hazardous",
+    "kitchen",
+    "other"
+  ],
+  "split": "test",
+  "tta_hflip": false
+}

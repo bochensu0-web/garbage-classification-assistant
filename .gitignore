@@ -1,8 +1,38 @@
-data/raw/
-data/processed/
-outputs/checkpoints/
+# Python & virtual environments
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
-**/.ipynb_checkpoints/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
 
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+llm_service/.env
+
+# Model weights, datasets & vector DB (kept out of Git)
+*.pt
+*.pth
+*.onnx
+vision/checkpoints/*.pt
+vision/checkpoints/smoke_test/
+vision/data/raw/
+vision/data/processed/
+vision/data/downloads/
+vision/outputs/
+vision/reports/smoke_test/
+vision/reports/dataset_samples/
+vision/reports/misclassified/
+vision/reports/test_misclassified/
+llm_service/data/chroma_db/
+
+# Node / OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db

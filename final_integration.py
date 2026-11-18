@@ -48,10 +48,12 @@ def _build_input(result: dict[str, Any] | None, question: str) -> str:
     if question.strip():
         return question.strip()
     result = result or {}
-    label = str(result.get("label") or result.get("item_name") or "该物品")
+    raw_label = str(result.get("label") or result.get("item_name") or "").strip()
     category = str(result.get("category") or "未知类别")
     confidence = base.clamp_confidence(result.get("confidence"))
-    return f"识别结果：物品名称为{label}，标准类别为{category}，置信度{confidence:.2f}，请解释分类依据和投放建议。"
+    if raw_label and "、" not in raw_label and not raw_label.endswith("等"):
+        return f"识别结果：物品名称为{raw_label}，标准类别为{category}，置信度{confidence:.2f}，请解释分类依据和投放建议。"
+    return f"识别结果：标准类别为{category}，置信度{confidence:.2f}，请解释分类依据和投放建议。"
 
 
 def _answer_text(assistant: dict[str, Any]) -> str:
@@ -79,7 +81,9 @@ def explain_with_llm(
         from llm_service.agent import handle
 
         assistant = _response_to_dict(handle(user_input, history=history))
-        if history and question.strip() and not assistant["sources"]:
+        if assistant["status"] == "fallback" or (
+            history and question.strip() and not assistant["sources"]
+        ):
             from llm_service.local_engine import handle_local
 
             assistant = _response_to_dict(handle_local(user_input, history=history))

@@ -1,7 +1,6 @@
-torch
-torchvision
-numpy
-pandas
-matplotlib
-Pillow
-modelscope>=1.38.1
+# 核心视觉推理与离线规则运行依赖（完整在线 RAG 依赖见 requirements-full.txt）
+torch>=2.2
+torchvision>=0.17
+numpy>=1.26
+Pillow>=10.0
+python-dotenv>=1.0

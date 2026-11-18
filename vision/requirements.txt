@@ -4,4 +4,4 @@ numpy
 pandas
 matplotlib
 Pillow
-
+modelscope>=1.38.1
